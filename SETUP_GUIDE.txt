@@ -1,0 +1,317 @@
+================================================================
+  LearnSphere LMS — Complete Setup Guide (XAMPP + Windows)
+================================================================
+
+LOGIN CREDENTIALS (all passwords: password123)
+  Admin:      admin@learnsphere.com
+  Instructor: instructor@learnsphere.com
+  Student:    student@learnsphere.com
+
+================================================================
+PREREQUISITES — Install these first
+================================================================
+
+1. XAMPP (PHP 8.1+)  → https://www.apachefriends.org
+2. Composer          → https://getcomposer.org/download
+3. Node.js 18+       → https://nodejs.org (LTS version)
+
+================================================================
+STEP 1 — Place project files
+================================================================
+
+Copy the entire "learnsphere" folder to:
+  C:\xampp\htdocs\learnsphere
+
+Final structure:
+  C:\xampp\htdocs\learnsphere\
+  ├── database\
+  ├── backend\         ← Laravel
+  ├── frontend\        ← React.js
+  └── notification-service\  ← Node.js
+
+================================================================
+STEP 2 — Start XAMPP
+================================================================
+
+1. Open XAMPP Control Panel
+2. Start Apache
+3. Start MySQL
+
+================================================================
+STEP 3 — Import Database
+================================================================
+
+1. Open browser → http://localhost/phpmyadmin
+2. Click "Import" tab at the top
+3. Click "Choose File" → select:
+   C:\xampp\htdocs\learnsphere\database\learnsphere.sql
+4. Click "Go"
+5. You should see "Import successfully finished"
+
+================================================================
+STEP 4 — Install Laravel Backend
+================================================================
+
+Open Command Prompt and run:
+
+  cd C:\xampp\htdocs\learnsphere\backend
+  composer install
+
+This installs all PHP dependencies (Laravel, Sanctum, DomPDF).
+
+Verify .env settings (already configured):
+  DB_DATABASE=learnsphere
+  DB_USERNAME=root
+  DB_PASSWORD=         ← leave blank for default XAMPP
+
+Generate app key:
+  php artisan key:generate
+
+Start Laravel server:
+  php artisan serve
+  → Runs at http://localhost:8000
+
+Leave this terminal window open.
+
+================================================================
+STEP 5 — Install React Frontend
+================================================================
+
+Open a NEW Command Prompt window:
+
+  cd C:\xampp\htdocs\learnsphere\frontend
+  npm install
+  npm run dev
+  → Runs at http://localhost:3000
+
+Leave this terminal window open.
+
+================================================================
+STEP 6 — Install Notification Service (Optional)
+================================================================
+
+Open a THIRD Command Prompt window:
+
+  cd C:\xampp\htdocs\learnsphere\notification-service
+  npm install
+  node index.js
+  → Runs at http://localhost:4000
+
+Email Setup (choose one option):
+
+  Option A — Mailtrap (recommended for testing, free):
+    1. Create account at https://mailtrap.io
+    2. Go to Inboxes → SMTP Settings → Nodemailer
+    3. Copy credentials into notification-service\.env:
+       MAIL_HOST=sandbox.smtp.mailtrap.io
+       MAIL_PORT=2525
+       MAIL_USER=your_username
+       MAIL_PASS=your_password
+
+  Option B — Gmail:
+    1. Enable 2FA in Google Account
+    2. Go to Security → App Passwords → generate one
+    3. Update notification-service\.env:
+       MAIL_HOST=smtp.gmail.com
+       MAIL_PORT=587
+       MAIL_USER=youremail@gmail.com
+       MAIL_PASS=your_16_char_app_password
+
+The app works without the notification service —
+it just won't send emails (all features still work).
+
+================================================================
+STEP 7 — Open the App
+================================================================
+
+Go to: http://localhost:3000
+
+Login with any demo account:
+  admin@learnsphere.com      / password123  (Admin Panel)
+  instructor@learnsphere.com / password123  (Instructor)
+  student@learnsphere.com    / password123  (Student)
+
+================================================================
+FEATURES WALKTHROUGH
+================================================================
+
+AS A STUDENT:
+  - Browse and search courses by category, level, price
+  - Enroll in free or paid courses
+  - Course detail page with curriculum, reviews, instructor info
+  - Full course player with video lessons, text lessons, quizzes
+  - Mark lessons complete, track progress with % bar
+  - Take quizzes — multiple choice with auto grading and explanations
+  - Discussion forum — post questions, reply to others
+  - Leave star ratings and reviews
+  - Auto-receive certificate on 100% completion
+  - Download/print certificates from Certificates page
+  - Notifications bell with in-app notifications
+
+AS AN INSTRUCTOR:
+  - Instructor dashboard with enrollment charts (Chart.js)
+  - Monthly enrollment trend + revenue trend graphs
+  - Recent enrollments list
+  - Create courses with title, description, category, level, price
+  - Course Builder — add sections and lessons (video/text/quiz)
+  - Attach YouTube embed videos to lessons
+  - Mark lessons as free preview
+  - Quiz Builder — add multiple-choice questions with correct answers
+    and explanations, set pass percentage
+  - Publish / unpublish courses with one click
+  - View student progress
+
+AS AN ADMIN:
+  - Admin dashboard with platform-wide stats
+  - Bar chart of monthly enrollments across all courses
+  - User management — search, filter by role, edit role/status
+  - Course management — publish/hide/delete any course
+  - View all recent users and courses
+
+================================================================
+ARCHITECTURE
+================================================================
+
+learnsphere/
+├── database/
+│   └── learnsphere.sql        ← All tables + seed data
+│
+├── backend/                   ← Laravel 10 REST API
+│   ├── app/
+│   │   ├── Http/
+│   │   │   ├── Controllers/Api/
+│   │   │   │   ├── AuthController.php        JWT login/register
+│   │   │   │   ├── CourseController.php      CRUD + publish
+│   │   │   │   ├── LessonController.php      Progress tracking
+│   │   │   │   ├── QuizController.php        Quiz + grading
+│   │   │   │   ├── EnrollmentController.php  Enroll + certificates
+│   │   │   │   ├── DiscussionController.php  Forum
+│   │   │   │   ├── AssignmentController.php  Submit + grade
+│   │   │   │   ├── DashboardController.php   Role dashboards
+│   │   │   │   ├── AdminController.php       Admin panel
+│   │   │   │   ├── ReviewController.php      Star ratings
+│   │   │   │   ├── CertificateController.php Cert data
+│   │   │   │   └── NotificationController.php
+│   │   │   └── Middleware/
+│   │   │       └── RoleMiddleware.php        admin/instructor/student
+│   │   └── Models/            15 Eloquent models
+│   ├── routes/api.php         All API routes
+│   └── config/cors.php        CORS for localhost:3000
+│
+├── frontend/                  ← React.js 18 SPA
+│   └── src/
+│       ├── api/axios.js       Axios with JWT interceptor
+│       ├── context/AuthContext.jsx  Global auth state
+│       ├── App.jsx            Routes with PrivateRoute guards
+│       ├── pages/
+│       │   ├── Home.jsx            Landing page
+│       │   ├── Courses.jsx         Browse + filter + search
+│       │   ├── CourseDetail.jsx    Curriculum + enroll + reviews
+│       │   ├── auth/Login.jsx      JWT login + demo buttons
+│       │   ├── auth/Register.jsx   Sign up with role choice
+│       │   ├── student/
+│       │   │   ├── Dashboard.jsx   Progress + enrolled courses
+│       │   │   ├── Learn.jsx       Full course player + quiz + forum
+│       │   │   └── Certificates.jsx Print/download certs
+│       │   ├── instructor/
+│       │   │   ├── Dashboard.jsx   Charts + enrollment stats
+│       │   │   ├── MyCourses.jsx   Course list + create
+│       │   │   └── CourseBuilder.jsx  Curriculum editor + quiz builder
+│       │   └── admin/
+│       │       ├── Dashboard.jsx   Platform stats + charts
+│       │       └── Users.jsx       User management + role edit
+│       └── components/
+│           ├── layout/Navbar.jsx   With notification bell
+│           ├── layout/Sidebar.jsx  Role-based navigation
+│           └── shared/CourseCard.jsx
+│
+└── notification-service/      ← Node.js + Express
+    └── index.js               Email templates for:
+                                 welcome, enrollment, certificate, reminder
+                               Endpoints: /notify, /send-reminders, /test-email
+
+================================================================
+API ENDPOINTS REFERENCE
+================================================================
+
+Public:
+  POST /api/auth/register
+  POST /api/auth/login
+  GET  /api/courses
+  GET  /api/courses/{slug}
+  GET  /api/categories
+
+Authenticated (Bearer token):
+  GET  /api/auth/me
+  POST /api/auth/logout
+  GET  /api/dashboard
+  POST /api/courses/{id}/enroll
+  GET  /api/enrollments
+  POST /api/lessons/{id}/complete
+  GET  /api/courses/{id}/progress
+  GET  /api/quizzes/{id}
+  POST /api/quizzes/{id}/attempt
+  GET  /api/courses/{id}/discussions
+  POST /api/courses/{id}/discussions
+  POST /api/discussions/{id}/reply
+  POST /api/courses/{id}/reviews
+  GET  /api/certificates
+  GET  /api/notifications
+
+Instructor:
+  POST /api/instructor/courses
+  PUT  /api/instructor/courses/{id}
+  POST /api/instructor/courses/{id}/publish
+  POST /api/instructor/courses/{id}/sections
+  POST /api/instructor/sections/{id}/lessons
+  POST /api/instructor/lessons/{id}/quiz
+
+Admin:
+  GET  /api/admin/dashboard
+  GET  /api/admin/users
+  PUT  /api/admin/users/{id}
+  GET  /api/admin/courses
+  PUT  /api/admin/courses/{id}/toggle
+
+================================================================
+TROUBLESHOOTING
+================================================================
+
+PROBLEM: "Access-Control-Allow-Origin" error in browser
+FIX: Make sure Laravel is running on port 8000:
+     php artisan serve
+     Check config/cors.php — should have http://localhost:3000
+
+PROBLEM: "No input file specified" on API calls
+FIX: Make sure Apache is running and mod_rewrite is enabled.
+     XAMPP > Apache > Config > httpd.conf
+     Uncomment: LoadModule rewrite_module modules/mod_rewrite.so
+
+PROBLEM: "composer not found"
+FIX: Install from https://getcomposer.org — during install,
+     point it to C:\xampp\php\php.exe
+
+PROBLEM: "npm not found"
+FIX: Install Node.js from https://nodejs.org (LTS version)
+     Restart Command Prompt after installation.
+
+PROBLEM: Database connection error
+FIX: Check backend\.env:
+     DB_DATABASE=learnsphere
+     DB_USERNAME=root
+     DB_PASSWORD=         ← blank for XAMPP default
+
+PROBLEM: "Call to undefined method" errors
+FIX: Run: cd backend && composer dump-autoload
+
+PROBLEM: React shows blank page
+FIX: Open browser DevTools (F12) → Console tab
+     Usually a JS error or API not reachable.
+     Make sure "php artisan serve" is running.
+
+PROBLEM: 419 CSRF error
+FIX: The API uses Sanctum tokens (Bearer), not CSRF cookies.
+     Make sure frontend sends Authorization: Bearer {token}
+     This is handled automatically by src/api/axios.js.
+
+================================================================

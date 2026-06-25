@@ -1,0 +1,134 @@
+:root {
+  --primary:       #6C3EB8;
+  --primary-dark:  #4B2880;
+  --primary-light: #EDE7F6;
+  --accent:        #F4A20A;
+  --sidebar-w:     260px;
+  --topbar-h:      60px;
+}
+
+body { font-family: 'Segoe UI', sans-serif; background: #f8f9ff; color: #1a1a2e; }
+
+/* ── Navbar ── */
+.ls-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e8e8f0;
+  height: var(--topbar-h);
+  position: sticky; top: 0; z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.ls-brand { font-weight: 800; font-size: 1.3rem; color: var(--primary); }
+.ls-brand span { color: var(--accent); }
+
+/* ── Sidebar ── */
+.ls-sidebar {
+  width: var(--sidebar-w); min-height: 100vh;
+  background: linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);
+  position: fixed; top: 0; left: 0; z-index: 999;
+  padding-top: var(--topbar-h);
+  display: flex; flex-direction: column;
+}
+.ls-sidebar-brand { padding: 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ls-sidebar-brand .brand { font-weight: 800; font-size: 1.2rem; color: #fff; }
+.ls-sidebar-brand .brand span { color: var(--accent); }
+.ls-sidebar-nav  { flex:1; padding: 12px 0; overflow-y: auto; }
+.ls-nav-section  { padding: 8px 20px 4px; color: rgba(255,255,255,.35); font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; }
+.ls-nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 20px; color: rgba(255,255,255,.65);
+  text-decoration: none; font-size: .88rem;
+  border-left: 3px solid transparent;
+  transition: all .2s;
+}
+.ls-nav-link:hover, .ls-nav-link.active {
+  color: #fff; background: rgba(255,255,255,.07);
+  border-left-color: var(--accent);
+}
+.ls-nav-link i { font-size: 1.05rem; width: 20px; }
+.ls-sidebar-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,.08); }
+
+/* ── Main layout ── */
+.ls-main { margin-left: var(--sidebar-w); min-height: 100vh; }
+.ls-page  { padding: 28px; }
+.ls-topbar {
+  background: #fff; height: var(--topbar-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; border-bottom: 1px solid #e8e8f0;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,.04);
+}
+.ls-topbar-title { font-weight: 700; font-size: 1.05rem; color: var(--primary-dark); }
+
+/* ── Cards ── */
+.ls-card {
+  background: #fff; border-radius: 14px; border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  transition: transform .2s, box-shadow .2s;
+}
+.ls-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+
+/* ── Course card ── */
+.course-card .course-thumb {
+  height: 160px; object-fit: cover; border-radius: 12px 12px 0 0;
+  background: linear-gradient(135deg,var(--primary),var(--primary-dark));
+}
+.course-card .course-thumb-placeholder {
+  height: 160px; border-radius: 12px 12px 0 0;
+  background: linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem; color: rgba(255,255,255,.5);
+}
+.course-card .badge-level { border-radius: 20px; font-size: .72rem; padding: 3px 10px; }
+.badge-beginner     { background: #d1fae5; color: #065f46; }
+.badge-intermediate { background: #dbeafe; color: #1e40af; }
+.badge-advanced     { background: #fee2e2; color: #991b1b; }
+
+/* ── KPI Cards ── */
+.kpi-card { border-radius: 14px; padding: 20px 24px; border: none; }
+.kpi-icon { width: 48px; height: 48px; border-radius: 12px; display:flex; align-items:center; justify-content:center; font-size: 1.3rem; }
+.kpi-value { font-size: 1.8rem; font-weight: 800; line-height: 1.1; }
+.kpi-label { font-size: .8rem; color: #6b7280; margin-top: 2px; }
+
+/* ── Progress bar ── */
+.ls-progress { background: #e8e8f0; border-radius: 8px; height: 8px; }
+.ls-progress-bar { background: linear-gradient(90deg,var(--primary),var(--accent)); border-radius: 8px; transition: width .6s ease; }
+
+/* ── Lesson player ── */
+.lesson-sidebar { width: 340px; min-width: 340px; background: #fff; border-left: 1px solid #e8e8f0; overflow-y: auto; max-height: calc(100vh - var(--topbar-h)); }
+.lesson-item { padding: 10px 16px; cursor: pointer; border-left: 3px solid transparent; transition: all .15s; font-size: .88rem; }
+.lesson-item:hover   { background: #f8f9ff; border-left-color: var(--primary); }
+.lesson-item.active  { background: var(--primary-light); border-left-color: var(--primary); color: var(--primary-dark); font-weight: 600; }
+.lesson-item.done    { color: #6b7280; }
+.lesson-item.done .check { color: #10b981; }
+
+/* ── Quiz ── */
+.quiz-option { border: 2px solid #e8e8f0; border-radius: 10px; padding: 14px 18px; cursor: pointer; transition: all .15s; }
+.quiz-option:hover { border-color: var(--primary); background: var(--primary-light); }
+.quiz-option.selected { border-color: var(--primary); background: var(--primary-light); }
+.quiz-option.correct  { border-color: #10b981; background: #d1fae5; }
+.quiz-option.wrong    { border-color: #ef4444; background: #fee2e2; }
+
+/* ── Discussion ── */
+.discussion-post { border: 1px solid #e8e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.discussion-post.pinned { border-color: var(--accent); background: #fffbf0; }
+.reply-post { margin-left: 40px; border: 1px solid #f0f0f8; border-radius: 10px; padding: 12px; margin-bottom: 8px; background: #fafafe; }
+
+/* ── Buttons ── */
+.btn-primary     { background: var(--primary); border-color: var(--primary); }
+.btn-primary:hover{ background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-outline-primary { color: var(--primary); border-color: var(--primary); }
+.btn-outline-primary:hover{ background: var(--primary); color: #fff; }
+
+/* ── Misc ── */
+.star-rating { color: var(--accent); }
+.text-primary { color: var(--primary) !important; }
+.bg-primary   { background: var(--primary) !important; }
+.hero-section { background: linear-gradient(135deg,#1a1a2e 0%,var(--primary-dark) 60%,var(--primary) 100%); min-height: 480px; }
+.section-title { font-weight: 800; font-size: 1.6rem; color: #1a1a2e; }
+.certificate-card { border: 3px solid var(--accent); border-radius: 16px; background: linear-gradient(135deg,#fffbf0,#fff); }
+
+@media (max-width: 768px) {
+  .ls-sidebar { transform: translateX(-100%); }
+  .ls-main    { margin-left: 0; }
+  .lesson-sidebar { width: 100%; min-width: 100%; }
+}
